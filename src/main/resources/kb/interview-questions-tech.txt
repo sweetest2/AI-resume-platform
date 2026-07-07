@@ -1,0 +1,52 @@
+===== 技术面试高频题：Java后端开发 =====
+
+Java基础：
+1. HashMap的底层实现原理是什么？JDK8做了哪些优化？答：数组+链表+红黑树，当链表长度超过8且数组长度>=64时转红黑树。JDK8引入了尾插法避免并发扩容时的死循环。
+2. ConcurrentHashMap如何保证线程安全？答：JDK7使用分段锁Segment，JDK8使用CAS+synchronized锁链表/红黑树头节点，粒度更细。
+3. JVM内存模型包括哪些区域？答：堆（年轻代Eden+S0+S1、老年代）、方法区（元空间）、虚拟机栈、本地方法栈、程序计数器。
+4. GC算法有哪些？CMS和G1的区别？答：标记-清除、标记-复制、标记-整理。CMS追求低停顿，G1将堆划分为Region，可预测停顿时间。
+5. volatile关键字的作用？答：保证可见性（修改后立即刷新到主内存）和禁止指令重排序（内存屏障）。
+
+Spring框架：
+1. Spring Bean的生命周期？答：实例化→属性填充→BeanNameAware→BeanFactoryAware→PostProcessor before→init-method→PostProcessor after→使用→destroy。
+2. Spring事务传播机制有哪些？答：REQUIRED（默认，有则加入无则新建）、SUPPORTS、MANDATORY、REQUIRES_NEW、NOT_SUPPORTED、NEVER、NESTED。
+3. @Autowired和@Resource的区别？答：@Autowired是Spring注解，默认按类型注入；@Resource是JDK注解，默认按名称注入。
+4. Spring Boot自动配置原理？答：@SpringBootApplication包含@EnableAutoConfiguration，通过SpringFactoriesLoader加载META-INF/spring.factories中的AutoConfiguration类。
+
+MySQL数据库：
+1. 索引的底层数据结构是什么？为什么用B+树？答：B+树，非叶子节点只存键不存数据，叶子节点形成有序链表。适合范围查询，树高度低IO次数少。
+2. 聚簇索引和非聚簇索引的区别？答：聚簇索引叶子节点存整行数据，一张表只有一个；非聚簇索引叶子节点存主键值，需要回表。
+3. MySQL事务隔离级别有哪些？答：读未提交、读已提交（RC）、可重复读（RR-MySQL默认）、串行化。RR通过MVCC+间隙锁解决幻读。
+4. 慢查询如何排查和优化？答：开启slow_query_log，EXPLAIN分析执行计划，关注type（ALL/INDEX需优化）、key（是否走索引）、Extra（Using filesort/Using temporary需优化）。
+
+Redis：
+1. Redis常用数据结构及应用场景？答：String（缓存/计数器）、Hash（对象存储）、List（消息队列）、Set（去重/交并差集）、ZSet（排行榜）、Bitmap/HyperLogLog/Geo。
+2. Redis缓存穿透、击穿、雪崩如何解决？答：穿透-布隆过滤器/缓存空值；击穿-互斥锁/永不过期+异步更新；雪崩-随机过期时间/多级缓存/限流。
+3. Redis持久化方式？答：RDB（快照，定期全量备份）和AOF（追加日志，每次写入记录），可以混合使用。
+4. Redis集群方案？答：主从复制+哨兵模式（高可用）、Redis Cluster（分片，16384个slot）。
+
+===== 技术面试高频题：前端开发 =====
+
+JavaScript核心：
+1. 闭包是什么？应用场景？答：函数内部返回函数，内部函数持有外部函数的变量引用。场景：数据私有化、函数柯里化、防抖节流。
+2. 原型链是什么？答：每个对象有__proto__指向其构造函数的prototype，层层向上直到null。用于实现继承和属性查找。
+3. 事件循环(Event Loop)机制？答：同步代码→微任务队列(Promise.then/MutationObserver)→宏任务队列(setTimeout/setInterval/I/O)→循环。微任务优先级高于宏任务。
+4. Promise.all、Promise.race、Promise.allSettled的区别？答：all全部成功才返回，一个失败即reject；race返回最先settled的结果；allSettled等全部settled，不管成功失败。
+
+React/Vue：
+1. Vue3响应式原理？答：通过Proxy代理对象，在get中收集依赖(track)，在set中触发更新(trigger)。相比Vue2的Object.defineProperty解决了数组和属性增删的监听问题。
+2. React Fiber架构解决了什么问题？答：将渲染任务分成可中断的小任务单元，利用requestIdleCallback在浏览器空闲时执行，避免长时间占用主线程导致页面卡顿。
+3. Vue3 Composition API和Options API的区别？答：Composition API按逻辑功能组织代码，利于逻辑复用和TypeScript支持；Options API按选项类型(data/methods/computed)组织。
+4. React Hooks使用规则？答：只在函数组件顶层调用，不在循环/条件/嵌套函数中调用。因为React依赖Hook调用顺序来关联状态。
+
+===== 技术面试高频题：通用计算机基础 =====
+
+网络协议：
+1. HTTP和HTTPS的区别？答：HTTPS = HTTP + SSL/TLS，默认端口443，需要CA证书，加密传输防止窃听和篡改。
+2. TCP三次握手和四次挥手？答：三次握手(SYN→SYN+ACK→ACK)建立连接；四次挥手(FIN→ACK→FIN→ACK)断开连接。挥手多一次因为TCP是全双工，双方都要关闭。
+3. DNS解析过程？答：浏览器缓存→hosts文件→本地DNS服务器→根域名服务器→顶级域名服务器→权威域名服务器，逐级递归查询。
+
+操作系统：
+1. 进程和线程的区别？答：进程是资源分配的最小单位，有独立地址空间；线程是CPU调度的最小单位，共享进程地址空间。线程切换开销小于进程。
+2. 死锁的四个必要条件？答：互斥条件、请求与保持、不可剥夺、循环等待。破坏任一条件即可预防死锁。
+3. 虚拟内存是什么？答：将磁盘空间映射为内存地址，让程序可以使用超过物理内存的地址空间。通过页表实现地址转换，缺页时触发页面置换。
